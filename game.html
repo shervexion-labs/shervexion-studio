@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- YAHAN LINE 4 PAR APNA ADSTERRA SCRIPT CODE PASTE KARO -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GALAXY SMASH ULTRA — Black Hole & Space Music</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #010206; color: #fff; font-family: system-ui, sans-serif; overflow: hidden; height: 100vh; display: flex; justify-content: center; }
+  #app { position: relative; width: 100%; max-width: 480px; height: 100vh; background: #010206; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  .hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; z-index: 10; pointer-events: none; }
+  .statBox { background: rgba(8, 12, 28, 0.88); border: 1.5px solid #38bdf8; border-radius: 12px; padding: 6px 10px; pointer-events: auto; backdrop-filter: blur(4px); flex: 1; }
+  .statBox small { display: block; font-size: 9px; color: #94a3b8; }
+  .hpTrack { width: 100%; height: 9px; background: #1e293b; border-radius: 8px; overflow: hidden; margin-top: 4px; border: 1px solid #475569; }
+  .hpFill { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); transition: width 0.12s; }
+  
+  .topBtns { display: flex; gap: 5px; pointer-events: auto; }
+  .miniBtn { background: rgba(15, 23, 42, 0.9); border: 1.5px solid #a855f7; color: #fff; padding: 8px 9px; border-radius: 12px; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; }
+  .healBtn { background: linear-gradient(135deg, #10b981, #047857); border: none; color: #fff; padding: 8px 10px; border-radius: 12px; font-weight: 800; font-size: 11px; cursor: pointer; }
+
+  .pBar { position: absolute; top: 64px; left: 8px; right: 8px; display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; z-index: 10; scrollbar-width: none; }
+  .pBar::-webkit-scrollbar { display: none; }
+  .pChip { background: rgba(15, 23, 42, 0.85); border: 1.5px solid #334155; color: #cbd5e1; padding: 5px 10px; border-radius: 18px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .pChip.on { border-color: #00f5d4; color: #00f5d4; background: rgba(0, 245, 212, 0.16); }
+
+  .dockWrap { position: absolute; bottom: 14px; left: 8px; right: 8px; z-index: 10; }
+  .tip { text-align: center; font-size: 10px; color: #94a3b8; margin-bottom: 5px; }
+  .dock { background: rgba(8, 12, 26, 0.92); border: 1.5px solid #1e293b; border-radius: 16px; padding: 7px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .dock::-webkit-scrollbar { display: none; }
+  .wCard { min-width: 62px; background: #0f172a; border: 1.5px solid #334155; border-radius: 12px; padding: 7px 4px; color: #fff; text-align: center; cursor: pointer; transition: 0.15s; flex-shrink: 0; }
+  .wCard.on { border-color: #f43f5e; background: rgba(244, 63, 94, 0.22); transform: translateY(-4px); box-shadow: 0 4px 14px rgba(244,63,94,0.45); }
+  .wCard span { display: block; font-size: 20px; margin-bottom: 2px; }
+  .wCard small { font-size: 9px; font-weight: 800; color: #f1f5f9; }
+
+  .boomModal { position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%); background: rgba(5, 8, 20, 0.94); border: 2px solid #ef4444; padding: 18px 24px; border-radius: 18px; text-align: center; z-index: 20; display: none; box-shadow: 0 0 35px rgba(239,68,68,0.7); width: 82%; }
+  .boomModal h2 { color: #ef4444; font-size: 20px; margin-bottom: 4px; }
+  .boomModal p { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="hud">
+    <div class="statBox">
+      <small id="rankTxt">RANK: ROOKIE • SMASHED: 0</small>
+      <div style="font-size:12px;font-weight:800;margin-top:2px;"><span id="pTitle">🌍 EARTH</span> • <span id="hpNum">100%</span></div>
+      <div class="hpTrack"><div class="hpFill" id="hpBar"></div></div>
+    </div>
+    <div class="topBtns">
+      <button class="miniBtn" id="musBtn" onclick="toggleMusic()">🎵 OFF</button>
+      <button class="healBtn" onclick="resetPlanet()">🔄 NEW</button>
+    </div>
+  </div>
+
+  <div class="pBar">
+    <button class="pChip on" onclick="pickPlanet('earth',this)">🌍 Earth</button>
+    <button class="pChip" onclick="pickPlanet('mars',this)">🔴 Mars</button>
+    <button class="pChip" onclick="pickPlanet('jupiter',this)">🟠 Jupiter</button>
+    <button class="pChip" onclick="pickPlanet('saturn',this)">🪐 Saturn</button>
+    <button class="pChip" onclick="pickPlanet('neptune',this)">🔵 Neptune</button>
+    <button class="pChip" onclick="pickPlanet('sun',this)">☀️ Sun</button>
+  </div>
+
+  <canvas id="cv"></canvas>
+
+  <div class="boomModal" id="endModal">
+    <h2>💥 PLANET OBLITERATED!</h2>
+    <p id="endStat">Planets Destroyed: 1</p>
+    <button class="healBtn" style="font-size:13px;padding:10px 20px;" onclick="resetPlanet()">🚀 SPAWN NEXT WORLD</button>
+  </div>
+
+  <div class="dockWrap">
+    <div class="tip">👆 Tap Planet for Black Hole • Swipe bar for 9 Weapons</div>
+    <div class="dock">
+      <button class="wCard on" onclick="pickWep('bhole',this)"><span>🕳️</span><small>B-HOLE</small></button>
+      <button class="wCard" onclick="pickWep('laser',this)"><span>⚡</span><small>LASER</small></button>
+      <button class="wCard" onclick="pickWep('meteor',this)"><span>☄️</span><small>METEORS</small></button>
+      <button class="wCard" onclick="pickWep('nuke',this)"><span>🚀</span><small>TSAR NUKE</small></button>
+      <button class="wCard" onclick="pickWep('ufo',this)"><span>🛸</span><small>ALIEN UFO</small></button>
+      <button class="wCard" onclick="pickWep('moon',this)"><span>🌑</span><small>MOON HIT</small></button>
+      <button class="wCard" onclick="pickWep('bolt',this)"><span>🌩️</span><small>LIGHTNING</small></button>
+      <button class="wCard" onclick="pickWep('freeze',this)"><span>❄️</span><small>FREEZE</small></button>
+      <button class="wCard" onclick="pickWep('nova',this)"><span>💥</span><small>SUPERNOVA</small></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W, H, cx, cy, R;
+function fit() {
+  W = cv.width = cv.parentElement.clientWidth;
+  H = cv.height = cv.parentElement.clientHeight;
+  cx = W / 2; cy = H * 0.47; R = Math.min(W, H) * 0.27;
+}
+window.onresize = fit; fit();
+
+// Sound & Cosmic Background Music Engine
+const actx = new (window.AudioContext || window.webkitAudioContext)();
+let musicOn = false, musicTimer = null, step = 0;
+
+function toggleMusic() {
+  if (actx.state === 'suspended') actx.resume();
+  musicOn = !musicOn;
+  const btn = document.getElementById('musBtn');
+  if (musicOn) {
+    btn.innerText = '🎵 ON';
+    btn.style.borderColor = '#00f5d4';
+    startMusicLoop();
+  } else {
+    btn.innerText = '🎵 OFF';
+    btn.style.borderColor = '#a855f7';
+    clearInterval(musicTimer);
+  }
+}
+
+function startMusicLoop() {
+  clearInterval(musicTimer);
+  const notes = [110, 130.81, 146.83, 164.81, 196.00, 164.81, 146.83, 130.81];
+  musicTimer = setInterval(() => {
+    if (!musicOn) return;
+    const freq = notes[step % notes.length];
+    // Space Synth Pad Note
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(freq, actx.currentTime);
+    g.gain.setValueAtTime(0.06, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.45);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + 0.46);
+
+    // Deep Bass Beat every 2 steps
+    if (step % 2 === 0) {
+      const b = actx.createOscillator(), bg = actx.createGain();
+      b.type = 'sine';
+      b.frequency.setValueAtTime(65, actx.currentTime);
+      b.frequency.exponentialRampToValueAtTime(32, actx.currentTime + 0.3);
+      bg.gain.setValueAtTime(0.11, actx.currentTime);
+      bg.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.32);
+      b.connect(bg); bg.connect(actx.destination);
+      b.start(); b.stop(actx.currentTime + 0.33);
+    }
+    step++;
+  }, 380);
+}
+
+function sfx(f1, f2, type, dur, vol=0.14) {
+  if (actx.state === 'suspended') actx.resume();
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, actx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), actx.currentTime + dur);
+  g.gain.setValueAtTime(vol, actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(); o.stop(actx.currentTime + dur);
+}
+
+const WORLDS = {
+  earth:   { name:'🌍 EARTH',   c1:'#0f4c81', c2:'#1e88e5', land:'#2e7d32', atm:'#38bdf8', clouds:true, lights:true },
+  mars:    { name:'🔴 MARS',    c1:'#7f1d1d', c2:'#dc2626', land:'#ea580c', atm:'#fb923c' },
+  jupiter: { name:'🟠 JUPITER', c1:'#9a3412', c2:'#d97706', land:'#fde68a', atm:'#fdba74', bands:true },
+  saturn:  { name:'🪐 SATURN',  c1:'#b45309', c2:'#f59e0b', land:'#fef08a', atm:'#fde047', bands:true, ring:true },
+  neptune: { name:'🔵 NEPTUNE', c1:'#1e3a8a', c2:'#0284c7', land:'#7dd3fc', atm:'#38bdf8', bands:true },
+  sun:     { name:'☀️ SUN',     c1:'#ea580c', c2:'#facc15', land:'#fffbeb', atm:'#f97316', sun:true }
+};
+
+let world = 'earth', wep = 'bhole', hp = 100, smashed = 0, rot = 0, shake = 0, flash = 0;
+let holding = false, ptr = { x: cx, y: cy };
+let stars = [], craters = [], parts = [], rocks = [], bholes = [], ufos = [], moons = [], bolts = [], waves = [];
+
+for (let i = 0; i < 150; i++) {
+  stars.push({ x: Math.random(), y: Math.random(), r: Math.random()*1.8 + 0.3, s: Math.random()*0.03 + 0.01, p: Math.random()*6, col: i%7===0?'#bae6fd':(i%11===0?'#fde68a':'#ffffff') });
+}
+
+function pickPlanet(k, el) {
+  world = k;
+  document.querySelectorAll('.pChip').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  resetPlanet();
+}
+
+function pickWep(k, el) {
+  wep = k;
+  document.querySelectorAll('.wCard').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function resetPlanet() {
+  hp = 100; craters = []; parts = []; rocks = []; bholes = []; ufos = []; moons = []; bolts = []; waves = [];
+  document.getElementById('endModal').style.display = 'none';
+  document.getElementById('pTitle').innerText = WORLDS[world].name;
+  updateBar();
+}
+
+function updateBar() {
+  hp = Math.max(0, hp);
+  document.getElementById('hpNum').innerText = Math.ceil(hp) + '%';
+  document.getElementById('hpBar').style.width = hp + '%';
+  const ranks = ['ROOKIE', 'STAR BREAKER', 'WORLD EATER', 'GALAXY LORD', 'COSMIC GOD'];
+  document.getElementById('rankTxt').innerText = `RANK: ${ranks[Math.min(4, Math.floor(smashed/2))]} • SMASHED: ${smashed}`;
+
+  if (hp <= 0 && document.getElementById('endModal').style.display !== 'block') {
+    smashed++; shake = 36; flash = 0.85;
+    sfx(110, 22, 'sawtooth', 1.1, 0.3);
+    for (let i = 0; i < 120; i++) {
+      let a = Math.random()*Math.PI*2, sp = 1.5 + Math.random()*10;
+      parts.push({ x: cx, y: cy, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, r: 3+Math.random()*7, c: ['#ef4444','#f97316','#facc15','#fff'][i%4], l: 70 });
+    }
+    document.getElementById('endStat').innerText = 'Total Worlds Destroyed: ' + smashed;
+    document.getElementById('endModal').style.display = 'block';
+  }
+}
+
+function hit(x, y, rad, dmg, kind) {
+  if (hp <= 0) return;
+  if (Math.hypot(x - cx, y - cy) <= R + rad*0.5) {
+    hp -= dmg;
+    craters.push({ a: Math.atan2(y - cy, x - cx) - rot, d: Math.hypot(x - cx, y - cy), r: rad, k: kind });
+    if (craters.length > 180) craters.shift();
+    updateBar();
+  }
+}
+
+function fireOnce(x, y) {
+  if (!musicOn) toggleMusic(); // Auto start music on first tap!
+  if (hp <= 0) return;
+  if (wep === 'bhole') {
+    sfx(65, 28, 'sine', 1.5, 0.3);
+    shake = 14;
+    bholes.push({ x, y, life: 240, ang: 0, size: 28 });
+  } else if (wep === 'meteor') {
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => {
+        sfx(240, 60, 'triangle', 0.35, 0.12);
+        rocks.push({ x: x + (Math.random()-0.5)*220, y: -30 - i*30, tx: x + (Math.random()-0.5)*45, ty: y + (Math.random()-0.5)*45, sp: 13 + Math.random()*4 });
+      }, i * 110);
+    }
+  } else if (wep === 'nuke') {
+    sfx(140, 25, 'sawtooth', 0.7, 0.25);
+    shake = 22; flash = 0.5;
+    waves.push({ x, y, r: 6, max: 125, c: '#f97316' });
+    hit(x, y, 42, 18, 'lava');
+    for (let i = 0; i < 40; i++) {
+      let a = Math.random()*Math.PI*2, sp = 1 + Math.random()*7;
+      parts.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, r: 3+Math.random()*5, c: i%2?'#f97316':'#fde047', l: 42 });
+    }
+  } else if (wep === 'ufo') {
+    sfx(520, 880, 'sine', 0.4, 0.12);
+    for (let i = -1; i <= 1; i++) {
+      ufos.push({ x: cx + i*95, y: -40, ty: cy - R - 55 + Math.abs(i)*15, tx: x + i*25, life: 110 });
+    }
+  } else if (wep === 'moon') {
+    sfx(95, 30, 'triangle', 0.8, 0.25);
+    moons.push({ x: x < cx ? -60 : W + 60, y: -40, tx: x, ty: y, r: 34 });
+  } else if (wep === 'bolt') {
+    sfx(900, 120, 'square', 0.2, 0.15);
+    shake = 10; bolts.push({ x, y, life: 14 });
+    hit(x, y, 24, 9, 'elec');
+  } else if (wep === 'nova') {
+    sfx(180, 20, 'sawtooth', 1.2, 0.3);
+    shake = 32; flash = 0.9;
+    waves.push({ x: cx, y: cy, r: 10, max: W*0.9, c: '#38bdf8' });
+    hit(cx, cy, R, 45, 'lava');
+  }
+}
+
+cv.addEventListener('pointerdown', e => {
+  holding = true;
+  const r = cv.getBoundingClientRect();
+  ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
+  fireOnce(ptr.x, ptr.y);
+});
+cv.addEventListener('pointermove', e => {
+  const r = cv.getBoundingClientRect();
+  ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
+});
+window.addEventListener('pointerup', () => holding = false);
+
+function draw() {
+  requestAnimationFrame(draw);
+  rot += 0.003;
+  ctx.save();
+  if (shake > 0) { shake--; ctx.translate((Math.random()-0.5)*14, (Math.random()-0.5)*14); }
+
+  const bg = ctx.createRadialGradient(cx*0.7, cy*0.6, 20, cx, cy, H*0.8);
+  bg.addColorStop(0, '#0d1638'); bg.addColorStop(0.5, '#060919'); bg.addColorStop(1, '#010205');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  stars.forEach(s => {
+    s.p += s.s;
+    ctx.globalAlpha = 0.35 + Math.abs(Math.sin(s.p))*0.65;
+    ctx.fillStyle = s.col;
+    ctx.beginPath(); ctx.arc(s.x*W, s.y*H, s.r, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  if (holding && hp > 0 && (wep === 'laser' || wep === 'freeze')) {
+    if (Math.random() < 0.3) sfx(wep==='laser'?460:720, 200, 'sine', 0.08, 0.05);
+    hit(ptr.x, ptr.y, wep==='laser'?13:18, 0.5, wep==='laser'?'lava':'ice');
+    parts.push({ x: ptr.x, y: ptr.y, vx: (Math.random()-0.5)*5, vy: (Math.random()-0.5)*5, r: 2.5, c: wep==='laser'?'#f43f5e':'#7dd3fc', l: 16 });
+  }
+
+  // Draw Planet
+  if (hp > 0) {
+    const w = WORLDS[world];
+    ctx.save();
+    const halo = ctx.createRadialGradient(cx, cy, R*0.88, cx, cy, R*1.25);
+    halo.addColorStop(0, w.atm + '66'); halo.addColorStop(1, 'transparent');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R*1.25, 0, Math.PI*2); ctx.fill();
+
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.clip();
+    const sph = ctx.createRadialGradient(cx - R*0.3, cy - R*0.3, R*0.1, cx, cy, R);
+    sph.addColorStop(0, w.c2); sph.addColorStop(1, w.c1);
+    ctx.fillStyle = sph; ctx.fillRect(cx - R, cy - R, R*2, R*2);
+
+    if (w.bands) {
+      for (let b = -4; b <= 4; b++) {
+        ctx.fillStyle = b % 2 === 0 ? w.land + '44' : '#00000028';
+        ctx.fillRect(cx - R, cy + b*(R*0.21) + Math.sin(rot*2+b)*3, R*2, R*0.12);
+      }
+    } else if (w.sun) {
+      for (let k = 0; k < 18; k++) {
+        let ang = rot*2 + k;
+        ctx.fillStyle = 'rgba(255, 250, 200, 0.25)';
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ang)*R*0.55, cy + Math.sin(ang)*R*0.55, R*0.22, 0, Math.PI*2); ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = w.land;
+      [[-0.3,-0.2,0.38],[0.25,0.2,0.34],[0.15,-0.45,0.24],[-0.2,0.4,0.28]].forEach(([bx, by, br], idx) => {
+        let sx = cx + Math.sin(rot + idx*1.6) * R * 0.65;
+        ctx.beginPath(); ctx.arc(sx, cy + by*R, R*br, 0, Math.PI*2); ctx.fill();
+      });
+    }
+
+    if (w.clouds) {
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      for (let c = 0; c < 5; c++) {
+        let sx = cx + Math.cos(rot*1.5 + c*1.3) * R * 0.7;
+        ctx.beginPath(); ctx.ellipse(sx, cy + (c-2)*R*0.32, R*0.42, R*0.09, 0.1, 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    craters.forEach(c => {
+      let x = cx + Math.cos(c.a + rot) * c.d, y = cy + Math.sin(c.a + rot) * c.d;
+      ctx.beginPath(); ctx.arc(x, y, c.r, 0, Math.PI*2);
+      if (c.k === 'ice') { ctx.fillStyle = 'rgba(186, 230, 253, 0.85)'; ctx.fill(); }
+      else if (c.k === 'elec') { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke(); }
+      else {
+        ctx.fillStyle = '#140500'; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, c.r*0.62, 0, Math.PI*2);
+        ctx.fillStyle = '#f97316'; ctx.fill();
+      }
+    });
+
+    const term = ctx.createRadialGradient(cx - R*0.42, cy - R*0.42, R*0.15, cx + R*0.15, cy + R*0.15, R*1.15);
+    term.addColorStop(0, 'rgba(255,255,255,0.12)'); term.addColorStop(0.55, 'rgba(0,0,0,0.05)'); term.addColorStop(1, 'rgba(0,0,0,0.86)');
+    ctx.fillStyle = term; ctx.fillRect(cx - R, cy - R, R*2, R*2);
+    ctx.restore();
+
+    if (w.ring) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)'; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.ellipse(cx, cy, R*1.65, R*0.32, -0.22, 0, Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // SUPER REALISTIC BLACK HOLE
+  for (let i = bholes.length - 1; i >= 0; i--) {
+    let b = bholes[i]; b.life--; b.ang += 0.18;
+    let pulse = b.size + Math.sin(b.ang * 2) * 3;
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    // Gravitational Glow
+    const bhGlow = ctx.createRadialGradient(0, 0, pulse*0.8, 0, 0, pulse*2.6);
+    bhGlow.addColorStop(0, 'rgba(249, 115, 22, 0.8)');
+    bhGlow.addColorStop(0.4, 'rgba(168, 85, 247, 0.45)');
+    bhGlow.addColorStop(1, 'transparent');
+    ctx.fillStyle = bhGlow; ctx.beginPath(); ctx.arc(0, 0, pulse*2.6, 0, Math.PI*2); ctx.fill();
+
+    // Swirling Accretion Disk
+    ctx.rotate(b.ang);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(0, 0, pulse*2.1, pulse*0.55, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, pulse*1.6, pulse*0.42, 0.5, 0, Math.PI*2); ctx.stroke();
+
+    // Event Horizon Core
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(0, 0, pulse, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+
+    // Pull Debris & Damage Planet
+    if (b.life % 8 === 0) hit(b.x, b.y, 36, 3.8, 'lava');
+    for (let k = 0; k < 2; k++) {
+      let ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 50;
+      parts.push({ x: b.x + Math.cos(ang)*dist, y: b.y + Math.sin(ang)*dist, vx:0, vy:0, r: 3, c: k%2?'#fbbf24':'#e879f9', l: 14, pull: b });
+    }
+    if (b.life <= 0) bholes.splice(i, 1);
+  }
+
+  // Other Weapons
+  if (holding && hp > 0 && (wep === 'laser' || wep === 'freeze')) {
+    ctx.save();
+    ctx.strokeStyle = wep==='laser'?'#ff0055':'#38bdf8';
+    ctx.lineWidth = 9; ctx.shadowBlur = 18; ctx.shadowColor = ctx.strokeStyle;
+    ctx.beginPath(); ctx.moveTo(W/2, H); ctx.lineTo(ptr.x, ptr.y); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.restore();
+  }
+
+  for (let i = rocks.length - 1; i >= 0; i--) {
+    let m = rocks[i], a = Math.atan2(m.ty - m.y, m.tx - m.x);
+    m.x += Math.cos(a)*m.sp; m.y += Math.sin(a)*m.sp;
+    ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(m.x, m.y, 8, 0, Math.PI*2); ctx.fill();
+    if (Math.hypot(m.tx - m.x, m.ty - m.y) < 16) {
+      shake = 10; waves.push({ x: m.tx, y: m.ty, r: 4, max: 50, c: '#fbbf24' });
+      hit(m.tx, m.ty, 22, 6, 'lava'); rocks.splice(i, 1);
+    }
+  }
+
+  for (let i = ufos.length - 1; i >= 0; i--) {
+    let u = ufos[i]; u.life--; u.y += (u.ty - u.y) * 0.12;
+    if (u.life < 85 && hp > 0) {
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.75)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(u.x, u.y+6); ctx.lineTo(u.tx, u.ty+85); ctx.stroke();
+      if (u.life % 8 === 0) hit(u.tx, u.ty+85, 14, 1.5, 'lava');
+    }
+    ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.ellipse(u.x, u.y, 20, 7, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(u.x, u.y-4, 8, Math.PI, 0); ctx.fill();
+    if (u.life <= 0) ufos.splice(i, 1);
+  }
+
+  for (let i = moons.length - 1; i >= 0; i--) {
+    let m = moons[i], a = Math.atan2(m.ty - m.y, m.tx - m.x);
+    m.x += Math.cos(a)*9; m.y += Math.sin(a)*9;
+    ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI*2); ctx.fill();
+    if (Math.hypot(m.tx - m.x, m.ty - m.y) < 25) {
+      shake = 26; flash = 0.6; sfx(80, 20, 'sawtooth', 0.8, 0.25);
+      waves.push({ x: m.tx, y: m.ty, r: 10, max: 150, c: '#f8fafc' });
+      hit(m.tx, m.ty, 55, 28, 'lava'); moons.splice(i, 1);
+    }
+  }
+
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    let b = bolts[i]; b.life--;
+    ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(b.x + (Math.random()-0.5)*40, 0);
+    ctx.lineTo(b.x + (Math.random()-0.5)*30, b.y*0.5); ctx.lineTo(b.x, b.y); ctx.stroke();
+    if (b.life <= 0) bolts.splice(i, 1);
+  }
+
+  for (let i = waves.length - 1; i >= 0; i--) {
+    let s = waves[i]; s.r += 5;
+    ctx.strokeStyle = s.c; ctx.lineWidth = 3; ctx.globalAlpha = Math.max(0, 1 - s.r/s.max);
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (s.r >= s.max) waves.splice(i, 1);
+  }
+
+  for (let i = parts.length - 1; i >= 0; i--) {
+    let p = parts[i]; p.l--;
+    if (p.pull) { p.x += (p.pull.x - p.x)*0.18; p.y += (p.pull.y - p.y)*0.18; }
+    else { p.x += p.vx; p.y += p.vy; }
+    ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+    if (p.l <= 0) parts.splice(i, 1);
+  }
+
+  if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash})`; ctx.fillRect(0, 0, W, H); flash -= 0.05; }
+  ctx.restore();
+}
+draw();
+</script>
+</body>
+</html>
