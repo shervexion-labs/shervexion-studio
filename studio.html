@@ -43,10 +43,11 @@
             Education Studio ➔ AI Study &amp; Exam Studio
             <span class="badge badge-live">Live</span>
           </button>
-          <button type="button" class="studio-nav-btn" data-studio="calendar" onclick="openTeachingCalendar()">
-            <span>Teaching Calendar &rarr; Daily Log</span>
-            <span class="badge badge-live">Live</span>
-          </button>
+          <button type="button" class="studio-nav-btn" data-studio="calendar" onclick="document.querySelectorAll('.studio-view').forEach(s=>s.style.display='none');document.getElementById('view-calendar').style.display='block';document.getElementById('view-calendar').scrollIntoView({behavior:'smooth'});">
+  <span>Teaching Calendar &rarr; Daily Log</span>
+  <span class="badge badge-live">Live</span>
+</button>
+
         </div>
 
         <div class="sidebar-group">
