@@ -529,6 +529,10 @@
   function openTeachingCalendar() {
     document.querySelectorAll('.studio-view').forEach(function(sec) {
       sec.style.display = 'none';
+      <script>
+  function openTeachingCalendar() {
+    document.querySelectorAll('.studio-view').forEach(function(sec) {
+      sec.style.display = 'none';
     });
     var cal = document.getElementById('view-calendar');
     if (cal) cal.style.display = 'block';
@@ -539,7 +543,43 @@
     if (titleEl) titleEl.textContent = 'Teaching Calendar';
   }
 
-  (function() {
+  function saveTeachingLog() {
+    var label = document.getElementById('calSelectedDateLabel');
+    var dateKey = label ? label.textContent.trim() : new Date().toISOString().slice(0, 10);
+    var logs = {};
+    try { logs = JSON.parse(localStorage.getItem('shervexion_teaching_logs_v1')) || {}; } catch (e) {}
+    logs[dateKey] = {
+      batch: (document.getElementById('logBatch') ? document.getElementById('logBatch').value : '').trim(),
+      status: document.getElementById('logStatus') ? document.getElementById('logStatus').value : 'Class Taken',
+      taught: (document.getElementById('logTaught') ? document.getElementById('logTaught').value : '').trim(),
+      homework: (document.getElementById('logHomework') ? document.getElementById('logHomework').value : '').trim()
+    };
+    localStorage.setItem('shervexion_teaching_logs_v1', JSON.stringify(logs));
+    var msg = document.getElementById('calSaveMsg');
+    if (msg) {
+      msg.textContent = 'Saved for ' + dateKey + '!';
+      msg.style.display = 'block';
+      setTimeout(function() { msg.style.display = 'none'; }, 2500);
+    }
+    document.querySelectorAll('#calDaysGrid button').forEach(function(b) {
+      if (dateKey.endsWith('-' + String(b.textContent).padStart(2, '0'))) {
+        b.style.background = 'rgba(34,197,94,0.3)';
+      }
+    });
+  }
+
+  function shareTeachingLogWA() {
+    var label = document.getElementById('calSelectedDateLabel');
+    var dateKey = label ? label.textContent.trim() : '';
+    var batch = (document.getElementById('logBatch') ? document.getElementById('logBatch').value : '').trim() || 'N/A';
+    var status = document.getElementById('logStatus') ? document.getElementById('logStatus').value : 'Class Taken';
+    var taught = (document.getElementById('logTaught') ? document.getElementById('logTaught').value : '').trim() || 'N/A';
+    var hw = (document.getElementById('logHomework') ? document.getElementById('logHomework').value : '').trim() || 'None';
+    var text = '*SHERVEXION Teaching Log*\n📅 Date: ' + dateKey + '\n📚 Batch/Subject: ' + batch + '\n✅ Status: ' + status + '\n📝 Topic Covered: ' + taught + '\n🏠 Homework: ' + hw;
+    window.location.href = 'https://whatsapp.com' + encodeURIComponent(text);
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
     var STORAGE_KEY = 'shervexion_teaching_logs_v1';
     var currentDate = new Date();
     var selectedDateStr = formatDateKey(new Date());
@@ -596,10 +636,10 @@
 
       var logs = getLogs();
       var entry = logs[dateKey] || { batch: '', status: 'Class Taken', taught: '', homework: '' };
-      document.getElementById('logBatch').value = entry.batch || '';
-      document.getElementById('logStatus').value = entry.status || 'Class Taken';
-      document.getElementById('logTaught').value = entry.taught || '';
-      document.getElementById('logHomework').value = entry.homework || '';
+      if (document.getElementById('logBatch')) document.getElementById('logBatch').value = entry.batch || '';
+      if (document.getElementById('logStatus')) document.getElementById('logStatus').value = entry.status || 'Class Taken';
+      if (document.getElementById('logTaught')) document.getElementById('logTaught').value = entry.taught || '';
+      if (document.getElementById('logHomework')) document.getElementById('logHomework').value = entry.homework || '';
       renderCalendar();
     }
 
@@ -610,32 +650,14 @@
     if (nextBtn) nextBtn.onclick = function() { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); };
 
     var saveBtn = document.getElementById('saveCalLogBtn');
-    if (saveBtn) saveBtn.onclick = function() {
-      var logs = getLogs();
-      logs[selectedDateStr] = {
-        batch: document.getElementById('logBatch').value.trim(),
-        status: document.getElementById('logStatus').value,
-        taught: document.getElementById('logTaught').value.trim(),
-        homework: document.getElementById('logHomework').value.trim()
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-      renderCalendar();
-      var msg = document.getElementById('calSaveMsg');
-      if (msg) { msg.style.display = 'block'; setTimeout(function() { msg.style.display = 'none'; }, 2000); }
-    };
+    if (saveBtn) saveBtn.onclick = saveTeachingLog;
 
     var waBtn = document.getElementById('waShareLogBtn');
-    if (waBtn) waBtn.onclick = function() {
-      var batch = document.getElementById('logBatch').value.trim() || 'N/A';
-      var status = document.getElementById('logStatus').value;
-      var taught = document.getElementById('logTaught').value.trim() || 'N/A';
-      var hw = document.getElementById('logHomework').value.trim() || 'None';
-      var text = '*SHERVEXION Teaching Log*\n📅 Date: ' + selectedDateStr + '\n📚 Batch/Subject: ' + batch + '\n✅ Status: ' + status + '\n📝 Topic Covered: ' + taught + '\n🏠 Homework: ' + hw;
-      window.open('https://whatsapp.com' + encodeURIComponent(text), '_blank');
-    };
+    if (waBtn) waBtn.onclick = shareTeachingLogWA;
 
     selectDate(selectedDateStr);
-  })();
+    if (window.location.hash === '#calendar') openTeachingCalendar();
+  });
   </script>
 </body>
 </html>
