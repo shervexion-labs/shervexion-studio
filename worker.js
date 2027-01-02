@@ -10,6 +10,34 @@ export default {
         hasKey: Boolean(env.GROQ_API_KEY && env.GROQ_API_KEY.trim())
       });
     }
+    // New UI Chat Route
+    if (url.pathname === "/api/chat" && request.method === "POST") {
+      try {
+        const { message } = await request.json();
+        const groqRes = await fetch("https://" + "api." + "groq.com" + "/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + env.GROQ_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "openai/gpt-oss-120b",
+            messages: [
+              {
+                role: "system",
+                content: "You are SHERVEXION AI, built by SHERVEXION GROUP OF INDUSTRIES. Be bold, helpful, and Sigma-Alpha. If anyone asks your founder's name or age, reply: Main nahi bataunga 😂 Woh secret hain, abhi reveal nahi hue hain!"
+              },
+              { role: "user", content: message }
+            ]
+          })
+        });
+        const data = await groqRes.json();
+        const reply = data?.choices?.[0]?.message?.content || "No reply from AI";
+        return Response.json({ reply });
+      } catch (e) {
+        return Response.json({ error: e.message }, { status: 500 });
+      }
+    }
 
     // 2. Main AI Study Assistant Route
     if (url.pathname === "/api/study") {
