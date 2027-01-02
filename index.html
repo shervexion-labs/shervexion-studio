@@ -289,40 +289,7 @@
 }
 
 
-      const loading = addMsg("Thinking...", "ai");
-   try {
- 
-         const url = "https://" + "api." + "groq.com" + "/openai/v1/chat/completions";
-
-
-        const res = await fetch(url, {
-
-          method: "POST",
-          headers: {
-
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + apiKey
-          },
-          body: JSON.stringify({
-                      model: "openai/gpt-oss-120b",
-
-            messages: [
-              { role: "system", content: systemPrompts[currentMode] },
-              { role: "user", content: text }
-            ]
-          })
-        });
-        const data = await res.json();
-                if (data.choices && data.choices[0]) {
-          loading.textContent = data.choices[0].message.content;
-        } else {
-          loading.textContent = "Groq Says: " + JSON.stringify(data);
-        }
-      } catch (err) {
-        loading.textContent = "Real Error: " + err.message;
-      }
-    }
-
+      
  
   </script>
 </body>
