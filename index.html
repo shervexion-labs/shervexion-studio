@@ -254,18 +254,39 @@
     }
 
     async function sendMessage() {
-      const input = document.getElementById("user-input");
-      const text = input.value.trim();
-      if (!text) return;
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if (!text) return;
 
-      const apiKey = getApiKey();
-      addMsg(text, "user");
-      input.value = "";
+  addMsg(text, "user");
+  input.value = "";
 
-      if (!apiKey) {
-        addMsg("⚠️ Pehle upar '🔑 API Key' par click karke apni Groq API key save karein.", "ai");
-        return;
-      }
+  const loading = addMsg("Thinking...", "bot");
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: text,
+        mode: typeof currentMode !== "undefined" ? currentMode : "general"
+      })
+    });
+
+    const data = await res.json();
+    if (loading) loading.remove();
+
+    if (data.reply) {
+      addMsg(data.reply, "bot");
+    } else {
+      addMsg("⚠️ Error: " + (data.error || "Reply nahi aaya."), "bot");
+    }
+  } catch (err) {
+    if (loading) loading.remove();
+    addMsg("⚠️ Network Error: Server connect nahi ho paya.", "bot");
+  }
+}
+
 
       const loading = addMsg("Thinking...", "ai");
    try {
