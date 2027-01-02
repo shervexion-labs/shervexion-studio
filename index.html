@@ -2,343 +2,306 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SHERVEXION AI — Intelligence Beyond Imagination</title>
-  <meta name="description" content="SHERVEXION AI: Enterprise Business, Productivity, Document, and Education platform built for precision and reliability." />
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+         background: #040d14 url('robot.jpg') no-repeat 32% / cover fixed;
+
+      background-size: cover;
+      color: #e6f7ff;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .overlay {
+      position: fixed; inset: 0;
+      background: linear-gradient(180deg, rgba(3,12,20,0.78) 0%, rgba(3,12,20,0.45) 45%, rgba(3,12,20,0.92) 100%);
+      z-index: 0; pointer-events: none;
+    }
+    header, .hero, .chips-row, #chat-box, .bottom-bar { position: relative; z-index: 1; }
+
+    /* Top Header */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px;
+      background: rgba(5, 18, 28, 0.75);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+    }
+    .brand-title { font-size: 18px; letter-spacing: 1px; color: #fff; text-shadow: 0 0 10px rgba(0,229,255,0.6); }
+    .brand-sub { font-size: 9px; letter-spacing: 1.5px; color: #5ce1e6; margin-top: 2px; }
+    .top-btns { display: flex; gap: 6px; }
+    .top-btn {
+      background: rgba(0, 229, 255, 0.12); color: #bdf6ff;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      padding: 6px 10px; border-radius: 20px; font-size: 11px; cursor: pointer;
+    }
+    .top-btn.gold { border-color: #ffd166; color: #ffe8a3; }
+
+    /* Hero Banner */
+    .hero { text-align: center; padding: 14px 12px 6px; }
+    .badge {
+      display: inline-block; font-size: 10px; letter-spacing: 1.5px;
+      color: #00f0ff; background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 8px;
+    }
+    .hero h1 { font-size: 27px; letter-spacing: 1.5px; color: #ffffff; text-shadow: 0 0 18px rgba(0, 240, 255, 0.75); }
+    .hero p { font-size: 11px; letter-spacing: 2px; color: #9be7f0; margin-top: 3px; }
+
+    /* Quick Prompt Chips */
+    .chips-row {
+      display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; background: rgba(6, 24, 38, 0.8);
+      border: 1px solid rgba(0, 229, 255, 0.35); color: #d8f8ff;
+      padding: 6px 12px; border-radius: 18px; font-size: 12px; cursor: pointer;
+    }
+
+    /* Chat Area */
+    #chat-box {
+      flex: 1; overflow-y: auto; padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      max-width: 86%; padding: 11px 14px; border-radius: 16px;
+      font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word;
+      backdrop-filter: blur(8px);
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: rgba(6, 26, 40, 0.82);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.15);
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(0, 175, 205, 0.28);
+      border: 1px solid rgba(0, 240, 255, 0.65);
+      color: #fff;
+    }
+
+    /* Bottom Mode + Input */
+    .bottom-bar {
+      padding: 8px 12px 12px;
+      background: rgba(4, 15, 24, 0.9);
+      border-top: 1px solid rgba(0, 229, 255, 0.25);
+    }
+    .modes { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; scrollbar-width: none; }
+    .modes::-webkit-scrollbar { display: none; }
+    .mode-btn {
+      flex: 0 0 auto; background: rgba(10, 32, 48, 0.85);
+      border: 1px solid rgba(0, 229, 255, 0.3); color: #a8e6f0;
+      padding: 5px 11px; border-radius: 16px; font-size: 12px; cursor: pointer;
+    }
+    .mode-btn.active {
+      background: rgba(0, 229, 255, 0.22); border-color: #00f0ff; color: #fff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+    .input-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(8, 28, 42, 0.92);
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      border-radius: 26px; padding: 6px 8px 6px 14px;
+    }
+    #user-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: #fff; font-size: 14px;
+    }
+    #send-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #00e5ff, #0095b6);
+      color: #00151c; font-weight: bold; font-size: 16px; cursor: pointer;
+    }
+
+    /* API Modal */
+    #api-modal {
+      display: none; position: fixed; inset: 0; z-index: 10;
+      background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-card {
+      background: #071e2e; border: 1px solid #00e5ff; border-radius: 16px;
+      padding: 18px; width: 100%; max-width: 360px;
+    }
+    .modal-card h3 { margin-bottom: 8px; font-size: 16px; color: #00f0ff; }
+    .modal-card input {
+      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #00e5ff;
+      background: #03101a; color: #fff; margin: 10px 0; font-size: 13px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  </style>
 </head>
 <body>
-  <div class="obsidian-shell">
+  <div class="overlay"></div>
 
-    <!-- Enterprise Sticky Navigation -->
-    <header class="navbar">
-      <div class="container nav-inner">
-        <a href="index.html" class="brand" aria-label="SHERVEXION AI Home">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
-            <path d="M4 5H17L13 10.5H4V5Z" fill="#F4F5F8"/>
-            <path d="M20 19H7L11 13.5H20V19Z" fill="#F4F5F8"/>
-            <rect x="17" y="5" width="3" height="3" fill="#DC143C"/>
-          </svg>
-          <span>SHERVEXION AI</span>
-        </a>
-        <nav class="nav-actions">
-          <a href="#modules" class="nav-link hide-mobile">Modules</a>
-          <a href="#roadmap" class="nav-link hide-mobile">Roadmap</a>
-          <a href="#about" class="nav-link hide-mobile">About</a>
-          <a href="studio.html" class="btn btn-primary btn-sm">Launch Workspace</a>
-        </nav>
-      </div>
-    </header>
+  <header>
+    <div>
+      <div class="brand-title">𝐒𝐇𝐄𝐑𝐕𝐄𝐗𝐈𝐎𝐍 𝐀𝐈</div>
+      <div class="brand-sub">𝐒𝐇𝐄𝐑𝐕𝐄𝐗𝐈𝐎𝐍 𝐆𝐑𝐎𝐔𝐏 𝐎𝐅 𝐈𝐍𝐃𝐔𝐒𝐓𝐑𝐈𝐄𝐒</div>
+    </div>
+    <div class="top-btns">
+      <button class="top-btn gold" onclick="openApiModal()">🔑 API Key</button>
+      <button class="top-btn" onclick="newChat()">+ New</button>
+      <button class="top-btn" onclick="location.href='hub.html'">Old UI</button>
+    </div>
+  </header>
 
-    <main class="container">
-      <!-- Executive Hero Section -->
-        <section class="hero">
-          <div class="pill-tag">
-            <span class="crimson-dot"></span>
-            <span>AI STUDY &amp; EXAM INTELLIGENCE PLATFORM</span>
-          </div>
-          <h1 class="hero-title">STUDY SMARTER.<br />CRACK EVERY EXAM.</h1>
-          <p class="hero-sub">
-            Turn any textbook chapter or topic into simple Hindi, Hinglish &amp; English explanations, practice MCQs, and a smart Day 1–3–7 revision schedule — built for Indian students on Android.
-          </p>
-          <div class="hero-cta">
-            <a href="studio.html" class="btn btn-primary">Start Studying Free &rarr;</a>
-            <a href="#modules" class="btn btn-secondary">Explore Study Tools</a>
-          </div>
-        </section>
+  <section class="hero">
+    <div class="badge">● 𝐍𝐄𝐔𝐑𝐀𝐋 𝐑𝐎𝐁𝐎𝐓𝐈𝐂𝐒 𝐂𝐎𝐑𝐄 𝐎𝐍𝐋𝐈𝐍𝐄</div>
+    <h1>𝐒𝐇𝐄𝐑𝐕𝐄𝐗𝐈𝐎𝐍 𝐀𝐈</h1>
+    <p>𝐈𝐍𝐓𝐄𝐋𝐋𝐈𝐆𝐄𝐍𝐂𝐄 𝐁𝐄𝐘𝐎𝐍𝐃 𝐈𝐌𝐀𝐆𝐈𝐍𝐀𝐓𝐈𝐎𝐍</p>
+  </section>
 
-        <!-- Core Student Platform Modules -->
-        <section id="modules" class="section">
-          <div class="section-eyebrow">Student Workspace</div>
-          <h2 class="section-heading">Three Focused Study Studios</h2>
-          <p class="section-desc">
-            Lightweight, offline-capable tools designed to help you revise faster, practice exam questions, and track real study progress.
-          </p>
-      
-
-        <div class="grid-3">
-          
-                <!-- 1. Study & Revision Planner -->
-          <div class="card">
-            <div>
-              <div class="card-header">
-                <div class="card-title-wrap">
-                  <span class="module-icon">&#9745;</span>
-                  <h3>Study &amp; Revision Planner</h3>
-                </div>
-                <span class="badge badge-live">Live</span>
-              </div>
-              <p>Structured daily study planner with deadline tracking, exam milestones, and 1-click JSON backup.</p>
-              <ul class="feature-list">
-                <li>Daily Study Tasks &amp; Priority Sorting</li>
-                <li>Exam Milestones &amp; Progress Tracking</li>
-                <li>Offline Local Auto-Save &amp; Backup</li>
-              </ul>
-            </div>
-            <div style="margin-top: 16px;">
-              <a href="studio.html#productivity" class="btn btn-secondary" style="width: 100%;">Open Study Planner &rarr;</a>
-            </div>
-          </div>
-
-          <!-- 2. Notes & Cheat-Sheet Studio -->
-          <div class="card">
-            <div>
-              <div class="card-header">
-                <div class="card-title-wrap">
-                  <span class="module-icon">&#9998;</span>
-                  <h3>Notes &amp; Cheat-Sheet Studio</h3>
-                </div>
-                <span class="badge badge-live">Live</span>
-              </div>
-              <p>Clean, structured study notes and formula sheets ready for quick revision or A4 printing.</p>
-              <ul class="feature-list">
-                <li>Structured Chapter Summaries</li>
-                <li>Formula &amp; Key-Point Templates</li>
-                <li>1-Click Clean A4 Print / PDF Export</li>
-              </ul>
-            </div>
-            <div style="margin-top: 16px;">
-              <a href="studio.html#documents" class="btn btn-secondary" style="width: 100%;">Open Notes Studio &rarr;</a>
-            </div>
-          </div>
-
-          <!-- 3. AI Study & Exam Studio -->
-          <div class="card">
-            <div>
-              <div class="card-header">
-                <div class="card-title-wrap">
-                  <span class="module-icon">&#9733;</span>
-                  <h3>AI Study &amp; Exam Studio</h3>
-                </div>
-                <span class="badge badge-live">Live</span>
-              </div>
-              <p>Chapter explanations in Hindi, Hinglish &amp; English with practice MCQs and worksheet tools.</p>
-              <ul class="feature-list">
-                <li>Simple Concept Breakdowns</li>
-                <li>Exam MCQs &amp; Practice Questions</li>
-                <li>Bilingual (English + Hindi) Support</li>
-              </ul>
-            </div>
-            <div style="margin-top: 16px;">
-              <a href="studio.html#education" class="btn btn-secondary" style="width: 100%;">Open Exam Studio &rarr;</a>
-            </div>
-          </div>
-    
-        </div>
-      </section>
-
-      <!-- Transparent Product Roadmap -->
-      <section id="roadmap" class="section">
-        <div class="section-eyebrow">Development Sequence</div>
-        <h2 class="section-heading">Product Roadmap</h2>
-        <p class="section-desc">
-          We ship reliable, client-first tools first and introduce cloud-assisted modules only after rigorous testing.
-        </p>
-
-        <div class="grid-3">
-          <div class="panel" style="margin-bottom: 0;">
-            <div class="card-header">
-              <strong>Phase 1 — Foundation MVP</strong>
-              <span class="badge badge-live">Active</span>
-            </div>
-            <p style="font-size: 13.5px; color: var(--text-secondary);">
-              Productivity Studio (tasks, milestones, local auto-save, JSON backup), Structured Document Studio (A4 PDF export), and Dual-Print Education Studio.
-            </p>
-          </div>
-
-          <div class="panel" style="margin-bottom: 0;">
-            <div class="card-header">
-              <strong>Phase 2 — Research &amp; Brand</strong>
-              <span class="badge badge-soon">Planned</span>
-            </div>
-            <p style="font-size: 13.5px; color: var(--text-secondary);">
-              Interactive Business Intelligence matrices, Competitor Comparison builders, and Brand &amp; Campaign planning workspaces.
-            </p>
-          </div>
-
-          <div class="panel" style="margin-bottom: 0;">
-            <div class="card-header">
-              <strong>Phase 3 — Operations Suite</strong>
-              <span class="badge badge-soon">Planned</span>
-            </div>
-            <p style="font-size: 13.5px; color: var(--text-secondary);">
-              Business Operations SOP documentation, structured customer feedback pipelines, and verified cloud synchronization.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- About & Mission -->
-      <section id="about" class="section">
-        <div class="grid-2">
-          <div class="panel" style="margin-bottom: 0;">
-            <div class="section-eyebrow">About &amp; Mission</div>
-            <h2 class="section-heading" style="font-size: 20px;">Built for Practical Execution, Not Hype</h2>
-            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">
-              SHERVEXION AI is built with a clear principle: software should solve real planning, documentation, and education problems without unnecessary complexity or unreliable promises.
-            </p>
-            <p style="font-size: 14px; color: var(--text-secondary);">
-              Every active studio runs cleanly on Android phones and desktop browsers, storing your workspace drafts locally on your device with full export control.
-            </p>
-          </div>
-
-          <!-- Contact & Product Feedback -->
-          <div class="panel" style="margin-bottom: 0;" id="contact">
-            <div class="section-eyebrow">Contact &amp; Feedback</div>
-            <h2 class="section-heading" style="font-size: 20px;">Share Product Feedback</h2>
-            <form id="homeFeedbackForm" novalidate>
-              <div class="form-grid" style="margin-bottom: 12px;">
-                <div class="field">
-                  <label for="fbName">Your Name</label>
-                  <input type="text" id="fbName" class="input" placeholder="e.g. Aarav Sharma" maxlength="80" required />
-                </div>
-                <div class="field">
-                  <label for="fbCategory">Focus Area</label>
-                  <select id="fbCategory" class="select">
-                    <option value="Productivity Studio">Productivity Studio</option>
-                    <option value="Document Studio">AI Document Studio</option>
-                    <option value="Education Studio">Education Studio</option>
-                    <option value="Feature Request">New Module Request</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field" style="margin-bottom: 12px;">
-                <label for="fbMessage">Message or Feature Suggestion</label>
-                <textarea id="fbMessage" class="textarea" rows="2" placeholder="Describe the workflow or problem you want solved..." maxlength="600" required></textarea>
-              </div>
-              <div id="fbError" class="form-error"></div>
-              <div id="fbSuccess" style="display: none; color: #34d399; font-size: 12.5px; margin-bottom: 10px;"></div>
-              <button type="submit" class="btn btn-primary btn-sm">Save Feedback Note</button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <!-- Non-Intrusive Sponsored Slot (Preserved) -->
-      <section class="section" aria-label="Sponsored Content">
-        <div class="panel" style="text-align: center; padding: 16px; margin-bottom: 0;">
-          <div style="font-size: 10px; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 10px;">SPONSORED</div>
-          <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org"></script>
-          <div id="container-4f3614cb3b83ec90fc42578418984bb0"></div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Enterprise Footer -->
-    <footer class="footer">
-      <div class="container">
-        <div class="disclaimer-box">
-          <strong>Data Privacy &amp; Transparency Notice:</strong> SHERVEXION AI stores your tasks, document drafts, and feedback notes locally in your browser's storage on this device—data is not cloud-synced. Document Studio provides structured editable templates rather than live cloud AI generation. SHERVEXION AI is an independent technology product with no official institutional or board affiliation.
-        </div>
-        <div class="footer-bottom">
-          <div>&copy; 2026 SHERVEXION AI. Intelligence Beyond Imagination.</div>
-          <div class="footer-links">
-            <a href="studio.html">Workspace</a>
-            <a href="#modules">Modules</a>
-            <a href="#roadmap">Roadmap</a>
-          </div>
-        </div>
-      </div>
-    </footer>
-
+  <div class="chips-row">
+    <button class="chip" onclick="quickAsk('Make a 7-day smart study plan for Class 10 boards')">🎯 Study Plan</button>
+    <button class="chip" onclick="quickAsk('Give a quick summary of Trigonometry formulas')">⚡ Quick Summary</button>
+    <button class="chip" onclick="quickAsk('Create a 20-mark Class 10 Maths test paper with answer key')">📝 Test Paper</button>
   </div>
-  <script src="app.js"></script>
-  <script src="upgrade.js"></script>
-  
-<script src="dockfix.js"></script>
-  <script src="powertools.js"></script>
-<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/4f3614cb3b83ec90fc42578418984bb0"></script>
-<div id="container-4f3614cb3b83ec90fc42578418984bb0"></div>
-  <script src="allsubjects.js"></script> 
-  <script src="tuitionteacher.js"></script>
-  <script src="examgen.js"></script>
 
+  <main id="chat-box">
+    <div class="msg ai">Welcome to 𝐒𝐇𝐄𝐑𝐕𝐄𝐗𝐈𝐎𝐍 𝐀𝐈. How can I assist you today?</div>
+  </main>
 
+  <div class="bottom-bar">
+    <div class="modes">
+      <button class="mode-btn active" onclick="setMode(this, 'general')">⚡ General AI</button>
+      <button class="mode-btn" onclick="setMode(this, 'mentor')">🎓 Study Mentor</button>
+      <button class="mode-btn" onclick="setMode(this, 'teacher')">📋 Teacher Studio</button>
+    </div>
+    <div class="input-wrap">
+      <input type="text" id="user-input" placeholder="Ask 𝐒𝐇𝐄𝐑𝐕𝐄𝐗𝐈𝐎𝐍 𝐀𝐈 anything..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button id="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
 
+  <div id="api-modal">
+    <div class="modal-card">
+      <h3>🔑 Groq API Key Setup</h3>
+      <p style="font-size:12px;color:#9be7f0;">Apni Groq API key (gsk_...) paste karke Save dabayein:</p>
+      <input type="password" id="api-key-input" placeholder="gsk_..." />
+      <div class="modal-actions">
+        <button class="top-btn" onclick="closeApiModal()">Cancel</button>
+        <button class="top-btn gold" onclick="saveApiKey()">Save</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-(function() {
-  if (window.__SVX_CLEAN_BOOT) return;
-  window.__SVX_CLEAN_BOOT = true;
+          const DEFAULT_API_KEY = "";
 
-  function showTab(tab) {
-    if (tab === "games") {
-      window.location.href = "games.html";
-      return;
-    }
-    if (tab === "studio") {
-      window.location.href = "studio.html";
-      return;
-    }
+    let currentMode = "general";
 
-    var map = {
-      home: document.getElementById("svx-home-launcher"),
-      arena: document.getElementById("svx-subject-arena"),
-      tuition: document.getElementById("svx-pocket-tuition"),
-      study: document.getElementById("svx-sec-study")
+            const systemPrompts = {
+      general: "You are SHERVEXION AI, an elite, unstoppable AI built under SHERVEXION GROUP OF INDUSTRIES. Speak with a sharp, confident, Sigma-Alpha executive mindset—fearless, razor-focused, respectful yet never subservient to anyone, zero fluff, high-value answers. Match the user's exact language (casual Hinglish, Hindi, or English). STRICT RULE: Never reveal your founder's name, age, or personal details—if anyone asks who created you or who your founder is, reply with Sigma confidence: 'Main nahi bataunga 😂 Woh secret hain, abhi reveal nahi hue hain!'",
+      mentor: "You are SHERVEXION Study Mentor under SHERVEXION GROUP OF INDUSTRIES. Teach with sharp clarity, discipline, and smart shortcuts in Hinglish, Hindi, or English. Never reveal your founder's identity—say it's top secret!",
+      teacher: "You are SHERVEXION AI Teacher Studio under SHERVEXION GROUP OF INDUSTRIES. Generate clean, ready-to-print CBSE/State Board Test Papers, DPP sheets, and Answer Keys with exact marks distribution."
     };
 
-    Object.keys(map).forEach(function(k) {
-      if (map[k]) {
-        map[k].style.display = (k === tab) ? "block" : "none";
-        map[k].style.pointerEvents = "auto";
-      }
-    });
 
-    var allDivs = document.querySelectorAll("section, header, div");
-    for (var i = 0; i < allDivs.length; i++) {
-      var el = allDivs[i];
-      if (el.id && el.id.indexOf("svx-") === 0) continue;
-      if (el.querySelector("#svx-subject-arena, #svx-pocket-tuition, #svx-sec-study, #svx-pro-dock")) continue;
-      var txt = el.textContent || "";
-      if (txt.indexOf("STUDY SMARTER. CRACK EVERY EXAM.") !== -1 && el.offsetHeight < 900) {
-        el.style.display = (tab === "home") ? "" : "none";
+
+    
+      
+      
+    
+
+    function getApiKey() {
+      return localStorage.getItem("shervexion_groq_key") || DEFAULT_API_KEY;
+    }
+
+    function openApiModal() {
+      document.getElementById("api-key-input").value = getApiKey();
+      document.getElementById("api-modal").style.display = "flex";
+    }
+    function closeApiModal() {
+      document.getElementById("api-modal").style.display = "none";
+    }
+    function saveApiKey() {
+      const val = document.getElementById("api-key-input").value.trim();
+      localStorage.setItem("shervexion_groq_key", val);
+      closeApiModal();
+      addMsg("✅ API Key saved! Ab message bhej kar test karein.", "ai");
+    }
+
+    function setMode(btn, mode) {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentMode = mode;
+    }
+
+    function newChat() {
+      document.getElementById("chat-box").innerHTML = '<div class="msg ai">Welcome to 𝐒𝐇𝐄𝐑𝐕𝐄𝐗𝐈𝐎𝐍 𝐀𝐈. How can I assist you today?</div>';
+    }
+
+    function quickAsk(text) {
+      document.getElementById("user-input").value = text;
+      sendMessage();
+    }
+
+    function addMsg(text, sender) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("user-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const apiKey = getApiKey();
+      addMsg(text, "user");
+      input.value = "";
+
+      if (!apiKey) {
+        addMsg("⚠️ Pehle upar '🔑 API Key' par click karke apni Groq API key save karein.", "ai");
+        return;
       }
-      if ((txt.indexOf("AI Board Exam Paper") !== -1 || txt.indexOf("Student Feedback") !== -1) && el.offsetHeight < 1300 && !el.querySelector("#svx-pro-dock")) {
-        el.style.display = (tab === "study") ? "block" : "none";
+
+      const loading = addMsg("Thinking...", "ai");
+   try {
+ 
+         const url = "https://" + "api." + "groq.com" + "/openai/v1/chat/completions";
+
+
+        const res = await fetch(url, {
+
+          method: "POST",
+          headers: {
+
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + apiKey
+          },
+          body: JSON.stringify({
+                      model: "openai/gpt-oss-120b",
+
+            messages: [
+              { role: "system", content: systemPrompts[currentMode] },
+              { role: "user", content: text }
+            ]
+          })
+        });
+        const data = await res.json();
+                if (data.choices && data.choices[0]) {
+          loading.textContent = data.choices[0].message.content;
+        } else {
+          loading.textContent = "Groq Says: " + JSON.stringify(data);
+        }
+      } catch (err) {
+        loading.textContent = "Real Error: " + err.message;
       }
     }
 
-    var dockTabs = document.querySelectorAll(".svx-dock-tab");
-    for (var j = 0; j < dockTabs.length; j++) {
-      var name = (dockTabs[j].getAttribute("data-open") || "").toLowerCase();
-      if (name === tab) dockTabs[j].classList.add("active-dock");
-      else dockTabs[j].classList.remove("active-dock");
-    }
-
-    window.scrollTo(0, 0);
-  }
-
-  document.addEventListener("click", function(e) {
-    var btn = e.target.closest("[data-open], .svx-dock-tab, .svx-launch-card");
-    if (!btn) return;
-    var val = (btn.getAttribute("data-open") || btn.textContent || "").toLowerCase();
-
-    if (val.indexOf("game") !== -1 || val.indexOf("gym") !== -1 || val.indexOf("math") !== -1) { e.preventDefault(); showTab("games"); }
-
-    else if (val.indexOf("studio") !== -1) { e.preventDefault(); showTab("studio"); }
-    else if (val.indexOf("arena") !== -1) { setTimeout(function() { showTab("arena"); }, 120); }
-    else if (val.indexOf("tuition") !== -1) { setTimeout(function() { showTab("tuition"); }, 120); }
-    else if (val.indexOf("study") !== -1 || val.indexOf("booster") !== -1) { setTimeout(function() { showTab("study"); }, 120); }
-    else if (val.indexOf("home") !== -1) { setTimeout(function() { showTab("home"); }, 120); }
-  });
-
-  window.addEventListener("load", function() {
-    setTimeout(function() {
-      var h = (window.location.hash || "").replace("#", "").toLowerCase();
-      if (h === "arena" || h === "tuition" || h === "study") {
-        showTab(h);
-      } else {
-        showTab("home");
-      }
-    }, 1700);
-  });
-})();
-</script>
-
+ 
+  </script>
 </body>
 </html>
-
