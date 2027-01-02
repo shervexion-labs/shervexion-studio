@@ -32,7 +32,11 @@ export default {
           })
         });
         const data = await groqRes.json();
-        const reply = data?.choices?.[0]?.message?.content || "No reply from AI";
+                let reply = data?.choices?.[0]?.message?.content;
+        if (!reply) {
+          reply = "Groq Debug: " + JSON.stringify(data);
+        }
+
         return Response.json({ reply });
       } catch (e) {
         return Response.json({ error: e.message }, { status: 500 });
