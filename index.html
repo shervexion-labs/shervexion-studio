@@ -292,5 +292,142 @@
       
  
   </script>
+  <!-- SHERVEXION AI: ChatGPT-Style 3-Line History Sidebar -->
+<style>
+  #svx-menu-btn {
+    position: fixed; top: 66px; left: 12px; z-index: 10001;
+    background: rgba(15, 23, 42, 0.85); color: #38bdf8;
+    border: 1.5px solid rgba(56, 189, 248, 0.5); border-radius: 10px;
+    padding: 7px 12px; font-size: 18px; font-weight: bold; cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  #svx-sidebar {
+    position: fixed; top: 0; left: -285px; width: 270px; height: 100%;
+    background: rgba(8, 12, 24, 0.97); border-right: 1px solid rgba(56, 189, 248, 0.35);
+    z-index: 10002; transition: left 0.25s ease; display: flex; flex-direction: column;
+    padding: 16px; box-sizing: border-box; backdrop-filter: blur(12px);
+  }
+  #svx-sidebar.open { left: 0; }
+  #svx-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 10000;
+  }
+  #svx-overlay.open { display: block; }
+  .svx-new-btn {
+    width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #38bdf8;
+    background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff;
+    font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 14px;
+  }
+  #svx-history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .svx-chat-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px; border-radius: 8px; background: rgba(30, 41, 59, 0.65);
+    color: #e2e8f0; font-size: 13px; cursor: pointer; border: 1px solid transparent;
+  }
+  .svx-chat-item.active { border-color: #38bdf8; background: rgba(14, 165, 233, 0.2); }
+  .svx-chat-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 185px; }
+  .svx-del-btn { color: #f87171; background: none; border: none; font-size: 14px; cursor: pointer; }
+</style>
+
+<button id="svx-menu-btn" onclick="toggleSvxSidebar()">☰</button>
+<div id="svx-overlay" onclick="toggleSvxSidebar()"></div>
+<aside id="svx-sidebar">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <span style="color:#38bdf8;font-weight:800;font-size:15px;">SHERVEXION CHATS</span>
+    <button onclick="toggleSvxSidebar()" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+  </div>
+  <button class="svx-new-btn" onclick="svxStartNewChat()">+ New Chat</button>
+  <div id="svx-history-list"></div>
+</aside>
+
+<script>
+(function() {
+  const STORAGE_KEY = "shervexion_chat_sessions_v1";
+  let sessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  let currentSessionId = sessions.length ? sessions[0].id : Date.now().toString();
+
+  window.toggleSvxSidebar = function() {
+    document.getElementById("svx-sidebar").classList.toggle("open");
+    document.getElementById("svx-overlay").classList.toggle("open");
+    renderSvxHistory();
+  };
+
+  function saveCurrentChatToStorage() {
+    const box = document.getElementById("chat-box");
+    if (!box) return;
+    const msgs = Array.from(box.querySelectorAll(".msg")).map(el => ({
+      role: el.classList.contains("user") ? "user" : "bot",
+      text: el.textContent
+    }));
+    if (msgs.length <= 1) return;
+    const firstUserMsg = msgs.find(m => m.role === "user");
+    const title = firstUserMsg ? firstUserMsg.text.slice(0, 32) : "New Chat";
+    const idx = sessions.findIndex(s => s.id === currentSessionId);
+    if (idx >= 0) {
+      sessions[idx].messages = msgs;
+      sessions[idx].title = title;
+    } else {
+      sessions.unshift({ id: currentSessionId, title, messages: msgs });
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions.slice(0, 25)));
+  }
+
+  window.svxStartNewChat = function() {
+    saveCurrentChatToStorage();
+    currentSessionId = Date.now().toString();
+    const box = document.getElementById("chat-box");
+    if (box) box.innerHTML = '<div class="msg bot">Welcome to SHERVEXION AI! Main aapka personal AI assistant hoon. Kya help karun?</div>';
+    renderSvxHistory();
+    if (document.getElementById("svx-sidebar").classList.contains("open")) toggleSvxSidebar();
+  };
+
+  window.svxLoadChat = function(id) {
+    saveCurrentChatToStorage();
+    const found = sessions.find(s => s.id === id);
+    if (!found) return;
+    currentSessionId = id;
+    const box = document.getElementById("chat-box");
+    if (box) {
+      box.innerHTML = "";
+      found.messages.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "msg " + m.role;
+        div.textContent = m.text;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+    toggleSvxSidebar();
+  };
+
+  window.svxDeleteChat = function(e, id) {
+    e.stopPropagation();
+    sessions = sessions.filter(s => s.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+    renderSvxHistory();
+  };
+
+  function renderSvxHistory() {
+    const list = document.getElementById("svx-history-list");
+    if (!list) return;
+    if (!sessions.length) {
+      list.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;margin-top:20px;">Abhi koi saved chat nahi hai.</div>';
+      return;
+    }
+    list.innerHTML = sessions.map(s => `
+      <div class="svx-chat-item ${s.id === currentSessionId ? 'active' : ''}" onclick="svxLoadChat('${s.id}')">
+        <span class="svx-chat-title">💬 ${s.title.replace(/</g, "&lt;")}</span>
+        <button class="svx-del-btn" onclick="svxDeleteChat(event, '${s.id}')">🗑️</button>
+      </div>
+    `).join("");
+  }
+
+  const chatBox = document.getElementById("chat-box");
+  if (chatBox) {
+    const observer = new MutationObserver(() => saveCurrentChatToStorage());
+    observer.observe(chatBox, { childList: true, subtree: true, characterData: true });
+  }
+})();
+</script>
+
 </body>
 </html>
